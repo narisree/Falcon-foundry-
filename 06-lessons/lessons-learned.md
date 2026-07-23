@@ -75,6 +75,46 @@ assumption; the deliverable is the custom onboarding path.
 
 ---
 
+## L-2026-07-23-006 — When the official article is 403-blocked, ground in its primary sources
+
+**Status:** active
+**Applies to:** research when a requested official page can't be fetched
+**Provenance:** research-finding
+**Context:** user asked to ingest a CrowdStrike tech-hub article on Foundry Functions with Python; the tech-hub URL returned HTTP 403 to automated fetch.
+**Mistake / discovery:** The naive failure would be to either give up or to
+reconstruct the article's content from memory (fabrication). The right move:
+find the **canonical primary sources the article is based on** — here CrowdStrike's
+own GitHub repos (`foundry-fn-python`, `foundry-sample-functions-python`) and the
+PyPI package — which ARE fetchable, and ground the knowledge in those. Record the
+403 honestly in provenance.
+**Generalized rule:** A blocked official page is not a dead end. Pivot to the
+underlying primary sources (official GitHub, package registries, referenced
+docs), fetch those directly, and flag the blocked page as "not fetched, verify
+in browser." Never fill the gap from memory.
+**Source:** `02-knowledge/foundry-platform/foundry-functions-python.md`; `03-research/sources/2026-07-23-foundry-functions-python.md`
+**Promote to house-style?** Yes.
+
+---
+
+## L-2026-07-23-007 — Foundry Functions are a valid custom API-poll ingestion path
+
+**Status:** active
+**Applies to:** ingestion-method selection for API/pull-based sources
+**Provenance:** research-finding
+**Context:** studying Foundry Functions (Python FaaS).
+**Mistake / discovery:** For a custom source with no connector that is
+**API/pull-based** (poll a vendor REST API, or receive a webhook), a Foundry
+Function can do the fetch/normalize step — but it has hard limits (15-min
+timeout, 256 MB→1 GB memory), so large pulls must be paginated/chunked across
+invocations (per CrowdStrike's pagination guidance).
+**Generalized rule:** When choosing an ingestion method (workflow Step 5),
+consider a Foundry Function for API/pull sources; account for the execution
+limits and confirm the current function→NG-SIEM write path before committing.
+**Source:** `02-knowledge/foundry-platform/foundry-functions-python.md`
+**Promote to house-style?** No (candidate; revisit after first function-based runbook).
+
+---
+
 ## L-2026-07-23-005 — Flag version-sensitive console paths
 
 **Status:** active

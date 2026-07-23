@@ -8,6 +8,7 @@ generation time.** Entries note their source and confidence.
 ## Files
 
 - `ngsiem-onboarding-model.md` — the end-to-end model: connectors, parsers, CrowdStrike Parsing Standard (CPS), ECS normalization, data flow. Grounded in official CrowdStrike Developer Center content.
+- `foundry-functions-python.md` — Foundry Functions (Python FaaS): the `crowdstrike-foundry-function` SDK, `@func.handler`, Request/Response/APIError, FalconPy context auth, execution limits, app structure & Foundry CLI deploy. Relevant to **API/pull-based** custom ingestion. Grounded in CrowdStrike's official GitHub SDK/sample repos + PyPI.
 - (add more as research accumulates: ingestion-methods.md, collector.md, parser-language.md, etc.)
 
 ## How to grow this folder
