@@ -16,6 +16,7 @@ generation time.** Entries note their source and confidence.
 - `publishing-certified-apps.md` — Foundry app lifecycle: certified-app publication via GitHub PR, cross-cloud distribution, versioning.
 - `building-foundry-apps-with-claude-code.md` — the open-source `CrowdStrike/foundry-skills` Claude Code plugin (10 skills, `development-workflow` orchestrator, SKILL.md + use-case frontmatter pattern, CLI-guard hooks). Build tool + skill-file design reference.
 - `foundry-cli-app-lifecycle.md` — authentic Foundry CLI build workflow extracted from the cloned `foundry-skills` orchestrator: `--no-prompt` discipline, scaffold order, validate-early, deploy-once/release, multi-cloud ID-stripping, manifest rules, function resource limits, use-case routing format.
+- `foundry-app-basics.md` — first-app orientation: the four modes (Development / Preview / Deploy→Release / Install), entitlements & CID, interactive CLI flow, `foundry ui run` (port 25678), UI-extension **sockets**, versioning. The app-shell lifecycle that ingestion pieces plug into.
 - `reference-sample-apps.md` — **★ two real official sample apps dissected**: `foundry-sample-logscale` (event ingest via `FoundryLogScale`, `app-logs:write`) and `foundry-sample-ngsiem-importer` (scheduled workflow → CSV lookup-file upload via `NGSIEM().upload_file`, `humio-auth-proxy:write`, ECS headers). The two distinct ingestion mechanisms + real manifest/function/workflow anatomy.
 - (add more as research accumulates: collector.md, parser-language.md, etc.)
 

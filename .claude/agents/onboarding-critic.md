@@ -54,6 +54,9 @@ A structured findings list:
 ### Parsing / normalization concerns
 - [P1] <field/mapping issue> — <why> — <fix>
 
+### Ingestion-mechanism coherence (Foundry-specific)
+- [M1] <mechanism/scope/data mismatch> — check: streaming **events** use `FoundryLogScale.ingest_data`/`APIHarnessV2 IngestDataV1` with scope `app-logs:write` (repo `foundry_{app_id}_applicationrepo`); **reference/lookup data** uses `NGSIEM().upload_file` with scope `humio-auth-proxy:write`. Flag any mechanism↔scope↔data-type mismatch, an ECS-name-at-emit omission, or a stale "15-minute" function-limit claim (real: 30 s default / 900 s max; payloads ≤124 KB in / ≤120 KB out).
+
 ### House-style deviations
 - [H1] <issue> — <house-style rule, with cite> — <fix>
 

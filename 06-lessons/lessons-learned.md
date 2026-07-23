@@ -279,6 +279,30 @@ checkpoint via a Collection for incremental pulls.
 
 ---
 
+## L-2026-07-23-017 — Propagate attested facts into operational files, not just knowledge
+
+**Status:** active
+**Applies to:** self-improvement / knowledge management
+**Provenance:** correction-from-user
+**Context:** after ingesting many Foundry articles into `02-knowledge/`, the user
+asked whether important notes had been added to the skills / CLAUDE.md files.
+They hadn't — knowledge sat in reference files the agent only reads on demand.
+**Mistake / discovery:** Capturing knowledge in `02-knowledge/` is necessary but
+not sufficient. Facts that should shape EVERY runbook must also live where the
+agent acts: the always-loaded **CLAUDE.md** (quick reference), the **onboarding-lint**
+rubric + `lint.py` (enforceable checks), and the **onboarding-critic** (blind
+checks). Added: CLAUDE.md ingestion quick-reference; lint codes E.MECHMISMATCH,
+S.SCOPEMATCH, S.ECSEMIT, F.WRONGLIMIT (two wired into `lint.py`); a critic
+mechanism-coherence check.
+**Generalized rule:** When research yields a fact that changes how runbooks are
+built or checked, update the operational files in the same session — CLAUDE.md
+for always-on guidance, SKILL.md/lint.py for gates, the critic for blind review —
+not just the knowledge base.
+**Source:** `CLAUDE.md`, `.claude/skills/onboarding-lint/`, `.claude/agents/onboarding-critic.md`
+**Promote to house-style?** Yes.
+
+---
+
 ## L-2026-07-23-005 — Flag version-sensitive console paths
 
 **Status:** active

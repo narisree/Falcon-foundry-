@@ -60,6 +60,17 @@ Two steps are the ones that cost the most when skipped:
 
 If you cannot find an authentic source for a claim, say so inline ("Inference, not attested"), drop the relevant confidence element, and add it to `07-questions/open-questions.md`. Hallucination is a strict, non-negotiable NO.
 
+## Foundry custom-ingestion quick reference (attested; verify version per engagement)
+
+Detailed, cited knowledge is in `02-knowledge/foundry-platform/` — read the relevant file before writing ingestion steps. Two attested no-connector ingestion mechanisms, chosen by **data type**:
+
+- **Streaming/custom events** → a Foundry **Function** calls FalconPy `FoundryLogScale.ingest_data(BytesIO(json))` (or `APIHarnessV2` `IngestDataV1`). Scope **`app-logs:write`** (`:read` to query). Lands in **`foundry_{app_id}_applicationrepo`**; validate via NG-SIEM Advanced event search (1-2 min delay). Ref: `logscale-ingest-via-functions.md`, `reference-sample-apps.md` (foundry-sample-logscale).
+- **Reference/lookup data (IOC lists, allow-lists)** → Function writes a **CSV with ECS-named headers** and calls FalconPy `NGSIEM().upload_file(lookup_file=, repository=)`. Scope **`humio-auth-proxy:write`**. Ref: `reference-sample-apps.md` (foundry-sample-ngsiem-importer).
+- **Simple API pull, no custom logic/UI** → prefer **Fusion SOAR HTTP Actions** (no app). Ref: `fusion-soar-http-actions.md`.
+- **Scheduled poll** = a Foundry **workflow** with a `Schedule` trigger (cron `time_cycle` + `tz`) invoking the function; **checkpoint** state in a **Collection** (`CustomStorage`). Refs: `foundry-collections.md`, `reference-sample-apps.md`.
+
+Function limits (not a flat "15 min"): timeout **30 s default / 900 s max**, request ≤**124 KB**, response ≤**120 KB**, memory 256 MB→1 GB, Python **3.13**. Third-party API calls from a function should go through a registered **API integration** + `APIIntegrations().execute_command_proxy()` (no secrets manager exists). Normalize to **ECS/CPS field names at emit time**. Build via the Foundry CLI (`--no-prompt`); see `foundry-cli-app-lifecycle.md`. Tooling: the `crowdstrike-falcon-foundry` Claude Code plugin (`building-foundry-apps-with-claude-code.md`).
+
 ## Quality gates (advisory, never blocking)
 
 After generation:

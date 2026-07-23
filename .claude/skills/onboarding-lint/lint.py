@@ -129,6 +129,37 @@ def check_normalization(text):
     return findings
 
 
+def check_foundry_function_limits(text):
+    """F.WRONGLIMIT — stale/flat function-limit claims."""
+    findings = []
+    for i, line in enumerate(_lines(text)):
+        low = line.lower()
+        if re.search(r"15[\s-]*min", low) and re.search(r"function|timeout|foundry|faas", low):
+            findings.append(Finding("F", "F.WRONGLIMIT", i + 1,
+                "Cites a flat 15-minute function limit. Real: timeout 30s default / "
+                "900s max; payloads <=124 KB request / <=120 KB response."))
+    return findings
+
+
+def check_mechanism_scope(text):
+    """S.SCOPEMATCH / E.MECHMISMATCH — ingest mechanism vs declared scope."""
+    findings = []
+    low = text.lower()
+    uses_lookup = bool(re.search(r"upload_file|lookup[\s_-]?file|ngsiem\(\)", low))
+    uses_event = bool(re.search(r"foundrylogscale|ingest_data|ingestdatav1", low))
+    has_applogs = "app-logs" in low
+    has_humio = "humio-auth-proxy" in low
+    if uses_lookup and not has_humio:
+        findings.append(Finding("S", "S.SCOPEMATCH", 0,
+            "Lookup-file upload (NGSIEM().upload_file) requires scope "
+            "'humio-auth-proxy:write' — not found in the runbook."))
+    if uses_event and not has_applogs:
+        findings.append(Finding("S", "S.SCOPEMATCH", 0,
+            "LogScale event ingest (FoundryLogScale/IngestDataV1) requires scope "
+            "'app-logs:write' — not found in the runbook."))
+    return findings
+
+
 def main():
     if len(sys.argv) < 2:
         print(json.dumps({"error": "usage: lint.py <runbook.md>"}))
@@ -147,6 +178,8 @@ def main():
     fab, urls = check_citation_shape(text)
     findings += fab
     findings += check_normalization(text)
+    findings += check_foundry_function_limits(text)
+    findings += check_mechanism_scope(text)
 
     buckets = {
         "errors": "E",
