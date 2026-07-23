@@ -9,8 +9,10 @@ knowledge base uses.
 
 **Provenance:** CrowdStrike tech-hub "Build Falcon Foundry Apps with Claude Code"
 (direct fetch 403-blocked → grounded in the official repo
-`github.com/CrowdStrike/foundry-skills`, fetched 2026-07-23) and the Claude
-plugin listing `claude.com/plugins/crowdstrike-falcon-foundry`. Version-sensitive.
+`github.com/CrowdStrike/foundry-skills`, **cloned and read directly 2026-07-23**)
+and the Claude plugin listing `claude.com/plugins/crowdstrike-falcon-foundry`.
+Version-sensitive (plugin v1.3.0). **See `foundry-cli-app-lifecycle.md` for the
+extracted CLI build workflow, and `03-research/sources/2026-07-23-foundry-skills-repo.md`.**
 
 ## Install
 

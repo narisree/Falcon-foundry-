@@ -81,6 +81,12 @@ def on_create(request: Request, config: dict, logger: Logger) -> Response:
 ```
 Key detail: **LogScale ingest requires the JSON converted to binary** (`dumps(data).encode("utf-8")`), wrapped in `BytesIO` for the Service Class.
 
+> **Field-name note:** the official `foundry-skills` `use-cases/logscale-ingestion.md`
+> reads the payload from `request.body.get("data")`, while the tech-hub article's
+> sample used `request.body.get("payload")`. The key is caller-defined — match
+> whatever the ingesting caller/UI sends. (Corroborated against the cloned repo,
+> 2026-07-23.)
+
 ## Required manifest scopes
 
 ```yaml

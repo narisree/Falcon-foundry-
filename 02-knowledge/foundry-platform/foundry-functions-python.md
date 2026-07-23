@@ -106,12 +106,46 @@ For **local** testing outside Foundry, set env vars:
 
 ## Execution limits (important for onboarding design)
 
-- **15-minute** execution timeout (hard limit).
-- Memory **256 MB default**, configurable up to **1 GB** max.
+**Corrected/expanded from the official `foundry-skills` repo (functions-development
+SKILL.md, fetched 2026-07-23)** — the earlier "flat 15-minute limit" was
+imprecise:
+
+| Resource | Default | Maximum |
+|---|---|---|
+| Execution timeout | **30 s** | **900 s** (15 min) |
+| Memory | 256 MB | 1 GB |
+| Request payload | — | **124 KB** |
+| Response payload | — | **120 KB** |
+| Package size | — | 50 MB |
+| Concurrent executions | — | 100 |
+
+- **Runtime: Python 3.13** (manylinux_2_28 / glibc 2.28) — pick `requirements.txt` wheels compatible with that.
+- The default timeout is only 30 s; you must **raise `max_exec_duration_seconds`** in the manifest (up to 900) for longer work.
 
 Implication for API-poll ingestion: large backfills must be **paginated and
 chunked** across invocations (see CrowdStrike's "API Pagination Strategies for
-Falcon Foundry" article) — a single function call cannot run indefinitely.
+Falcon Foundry" article), and each response is capped at 120 KB — a single call
+cannot run indefinitely or return unbounded data.
+
+## Functions are a last resort (official guidance)
+
+Before writing a function, prefer a simpler capability: **Collections** (storage),
+**Workflows** (orchestration), **API Integrations / HTTP Actions** (external API
+calls), **UI Extensions + foundry-js** (client-side fetch). Use a function only
+for custom server-side logic those can't express.
+
+## Calling a registered third-party API from a function
+
+There is **no secrets manager** in Foundry. If the source/target API has an
+OpenAPI spec, register it as an **API integration** in the manifest and call it
+via FalconPy's `APIIntegrations().execute_command_proxy(...)` (platform manages
+OAuth/rate-limit/audit). Never hardcode keys or raw-`requests` a third-party API
+when an integration exists — exported apps expose env-var credentials.
+
+## Returning arrays to a workflow
+
+Wrap arrays in an object — `Response(body={'items': [...]})`, not `body=[...]` —
+or workflow variable resolution breaks.
 
 ## App structure & deployment (from the sample app)
 

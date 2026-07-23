@@ -15,6 +15,7 @@ generation time.** Entries note their source and confidence.
 - `foundry-python-editor.md` — in-console Python editor workflow: handler registration, Preview-mode testing, function logs query, code-derived scope auto-detection.
 - `publishing-certified-apps.md` — Foundry app lifecycle: certified-app publication via GitHub PR, cross-cloud distribution, versioning.
 - `building-foundry-apps-with-claude-code.md` — the open-source `CrowdStrike/foundry-skills` Claude Code plugin (10 skills, `development-workflow` orchestrator, SKILL.md + use-case frontmatter pattern, CLI-guard hooks). Build tool + skill-file design reference.
+- `foundry-cli-app-lifecycle.md` — authentic Foundry CLI build workflow extracted from the cloned `foundry-skills` orchestrator: `--no-prompt` discipline, scaffold order, validate-early, deploy-once/release, multi-cloud ID-stripping, manifest rules, function resource limits, use-case routing format.
 - (add more as research accumulates: collector.md, parser-language.md, etc.)
 
 ## How to grow this folder

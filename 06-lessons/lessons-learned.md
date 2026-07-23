@@ -191,6 +191,41 @@ haven't attested. It's also a design reference for our own skill/use-case routin
 
 ---
 
+## L-2026-07-23-012 — Foundry Function limits: 30 s default / 900 s max (not a flat 15-min), + payload caps
+
+**Status:** active (supersedes the imprecise limit note in L-2026-07-23-007)
+**Applies to:** function-based ingestion design
+**Provenance:** research-finding (official `foundry-skills` functions-development SKILL.md, cloned repo)
+**Context:** cloned CrowdStrike/foundry-skills and read the functions skill.
+**Mistake / discovery:** My earlier files framed a flat "15-minute" function
+timeout. The authentic limits are **timeout 30 s default / 900 s max** (must raise
+`max_exec_duration_seconds`), **request payload ≤124 KB, response ≤120 KB**,
+package ≤50 MB, 100 concurrent, memory 256 MB→1 GB, **Python 3.13** runtime.
+**Generalized rule:** Cite the table, not "15 min". Design ingestion to the 120 KB
+response cap and raise the timeout explicitly; paginate/chunk and checkpoint.
+**Source:** `02-knowledge/foundry-platform/foundry-cli-app-lifecycle.md`, `foundry-functions-python.md`
+**Promote to house-style?** No.
+
+---
+
+## L-2026-07-23-013 — Prefer API integration + execute_command_proxy over raw HTTP in functions
+
+**Status:** active
+**Applies to:** functions that call a third-party API (e.g. to pull a source's data)
+**Provenance:** research-finding (official `foundry-skills` functions-development SKILL.md)
+**Context:** studied the functions skill's credential guidance.
+**Mistake / discovery:** Foundry has **no secrets manager**. If the third-party
+API has an OpenAPI spec, register it as an **API integration** and call it from the
+function via FalconPy `APIIntegrations().execute_command_proxy(definition_id, operation_id, ...)`.
+Raw `requests`/env-var keys work but are stored unencrypted and leak in app exports.
+**Generalized rule:** For a poll-based ingestion function, route external calls
+through a registered API integration + the proxy; reserve raw HTTP for APIs with
+no spec, and flag the credential-exposure risk when unavoidable.
+**Source:** `02-knowledge/foundry-platform/foundry-functions-python.md`
+**Promote to house-style?** No.
+
+---
+
 ## L-2026-07-23-005 — Flag version-sensitive console paths
 
 **Status:** active
