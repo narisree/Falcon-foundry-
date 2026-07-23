@@ -4,11 +4,25 @@ Completed onboarding runbooks live here and define **house style** — they
 override generic documentation. When a new request resembles one of these,
 reuse its idioms and note any deltas.
 
-## Status: EMPTY (bootstrap)
+## Status: no tenant-validated runbooks yet — 2 official reference apps available
 
-No precedents yet. The corpus fills as real onboardings are completed. Until
-then, "closest precedent: none" is the honest answer in workflow Step 3, and
-runbooks lean harder on live research (Step 2).
+We haven't completed a client-tenant onboarding yet, so there are no *authored,
+tenant-validated* runbooks. But two **official CrowdStrike sample apps** are now
+documented as **reference precedents** (strong starting points; not yet validated
+by us — verify per engagement). Anatomy lives in
+`02-knowledge/foundry-platform/reference-sample-apps.md`.
+
+### Reference precedents (official samples)
+
+- **Custom event stream → LogScale** — `foundry-sample-logscale` ("Custom Data Ingestion to LogScale").
+  - Mechanism: Function → FalconPy `FoundryLogScale.ingest_data` (scope `app-logs:write`); lands in `foundry_{app_id}_applicationrepo`.
+  - Reuse when: a custom source emits JSON events with no connector.
+- **Reference/IOC data → NG-SIEM lookup files** — `foundry-sample-ngsiem-importer` ("Threat Intel Import to NG-SIEM").
+  - Mechanism: scheduled workflow → Function downloads feeds → CSV (ECS headers) → FalconPy `NGSIEM().upload_file` (scope `humio-auth-proxy:write`).
+  - Reuse when: periodically-refreshed reference/enrichment data (IOC lists, allow-lists).
+
+When we complete a real onboarding, promote an authored runbook here (format
+below) and mark it tenant-validated.
 
 ## Entry format (when adding one)
 

@@ -226,6 +226,59 @@ no spec, and flag the credential-exposure risk when unavoidable.
 
 ---
 
+## L-2026-07-23-014 — Two distinct custom-ingestion mechanisms: LogScale event ingest vs NG-SIEM lookup-file upload
+
+**Status:** active
+**Applies to:** ingestion-method selection (workflow Step 5)
+**Provenance:** precedent-in-corpus (official sample apps foundry-sample-logscale, -ngsiem-importer)
+**Context:** read both sample apps' real manifests and function code.
+**Mistake / discovery:** There isn't one "ingest" API — there are (at least) two,
+chosen by data type:
+1. **Event stream** → FalconPy `FoundryLogScale.ingest_data(BytesIO(json))` (or `APIHarnessV2 IngestDataV1`), scope `app-logs:write`, lands in `foundry_{app_id}_applicationrepo`.
+2. **Reference/lookup data** → FalconPy `NGSIEM().upload_file(lookup_file=csv, repository=...)`, scope `humio-auth-proxy:write`, uploads a CSV lookup file to a chosen repo (e.g. `search-all`).
+**Generalized rule:** Classify the source's data first: streaming events → LogScale
+ingest; periodically-refreshed reference lists (IOCs, allow-lists) → lookup-file
+upload. Pick the matching FalconPy class + scope; don't assume one path fits both.
+**Source:** `02-knowledge/foundry-platform/reference-sample-apps.md`
+**Promote to house-style?** Yes (candidate; core ingestion decision).
+
+---
+
+## L-2026-07-23-015 — Normalize to ECS/CPS at the point of ingestion (CSV headers / JSON keys)
+
+**Status:** active
+**Applies to:** parsing/normalization
+**Provenance:** precedent-in-corpus (foundry-sample-ngsiem-importer)
+**Context:** the importer writes CSV with headers `destination.ip`, `file.hash.sha1`, `dns.domain.name`, `url.original`.
+**Mistake / discovery:** Normalization to the ECS/CPS data model isn't only a
+downstream parser concern — the sample bakes ECS field names directly into the
+CSV column headers it uploads. The field names you emit ARE the normalization.
+**Generalized rule:** When a function/lookup produces the data, choose ECS/CPS
+field names for keys/headers up front (per CPS Module/Vendor guidelines), rather
+than emitting vendor-native names and normalizing later.
+**Source:** `02-knowledge/foundry-platform/reference-sample-apps.md`
+**Promote to house-style?** Yes (reinforces standing convention #7).
+
+---
+
+## L-2026-07-23-016 — Scheduled poll ingestion = a Schedule-trigger workflow calling a function
+
+**Status:** active
+**Applies to:** poll-based ingestion runbooks
+**Provenance:** precedent-in-corpus (foundry-sample-ngsiem-importer TI_Import_Scheduler.yml)
+**Context:** the importer's workflow uses `trigger.event: Schedule` with `time_cycle: "0 3 */1 * *"`.
+**Mistake / discovery:** The concrete "run it on a schedule" mechanism is a
+Foundry **workflow** with a `Schedule` trigger (cron `time_cycle`, `tz`,
+`provision_on_install: true`) whose action id is `functions.<fn>.<handler>`;
+results surface via `output_fields`/`summary`.
+**Generalized rule:** For any periodic pull, specify a Schedule-trigger workflow
+(cron + tz) invoking the ingest function; note the function's 30s/900s timeout and
+checkpoint via a Collection for incremental pulls.
+**Source:** `02-knowledge/foundry-platform/reference-sample-apps.md`
+**Promote to house-style?** No (candidate).
+
+---
+
 ## L-2026-07-23-005 — Flag version-sensitive console paths
 
 **Status:** active
