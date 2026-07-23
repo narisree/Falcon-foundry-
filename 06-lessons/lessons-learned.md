@@ -115,6 +115,82 @@ limits and confirm the current function→NG-SIEM write path before committing.
 
 ---
 
+## L-2026-07-23-008 — A Foundry Function → FoundryLogScale is a first-class custom ingestion path
+
+**Status:** active
+**Applies to:** ingestion-method selection for sources with no NG-SIEM connector
+**Provenance:** research-finding (user-provided official article + sample repo)
+**Context:** studied "Ingesting Custom Data into Falcon LogScale with Foundry Functions."
+**Mistake / discovery:** Previously the concrete "how" of custom ingestion was an
+open question. It's now attested: a Foundry Function can write arbitrary JSON into
+a Falcon LogScale repo via FalconPy — `FoundryLogScale.ingest_data(data_file=BytesIO(...))`
+(Service Class, recommended) or `APIHarnessV2.command("IngestDataV1", files=...)`
+(Uber Class). Requires `app-logs:read`/`app-logs:write` scopes; deployed functions
+use context auth. Ingested data is searchable in NG-SIEM under
+`#repo=foundry_{app_id}_applicationrepo` (1-2 min indexing delay).
+**Generalized rule:** For a no-connector source at workflow Step 5: push/webhook →
+Function `/webhook` handler → ingest; API/pull → scheduled workflow → Function
+polls (paginate within the 15-min limit, checkpoint via a Collection) → ingest.
+Validate via an Advanced event search over the app repo.
+**Source:** `02-knowledge/foundry-platform/logscale-ingest-via-functions.md`
+**Promote to house-style?** Yes (candidate ingestion pattern; confirm after first real runbook).
+
+---
+
+## L-2026-07-23-009 — Prefer HTTP Actions over a custom app for simple API pulls
+
+**Status:** active
+**Applies to:** ingestion/enrichment for API-based sources
+**Provenance:** research-finding (user-provided official article)
+**Context:** "Build API Integrations with Fusion SOAR HTTP Actions."
+**Mistake / discovery:** Not every API source needs a Foundry Function/app. Fusion
+SOAR HTTP Actions call any REST API no-code (Cloud/CrowdStrike/On-Prem), with 130+
+templates, OAuth2/API-key auth. Limits: response ≤10 MB and must be a JSON object
+(not array); 30s per-request timeout.
+**Generalized rule:** When the fetch is a straightforward REST call, propose an
+HTTP Action (fast, no deploy) and only escalate to a Function/app when you need
+custom transforms, a UI, or LogScale ingest of a custom schema.
+**Source:** `02-knowledge/foundry-platform/fusion-soar-http-actions.md`
+**Promote to house-style?** No (candidate).
+
+---
+
+## L-2026-07-23-010 — Use Collections for checkpoint state in poll-based ingestion
+
+**Status:** active
+**Applies to:** parsing/ingestion resilience for scheduled pulls
+**Provenance:** research-finding (user-provided official article)
+**Context:** "Getting Started with Falcon Foundry Collections."
+**Mistake / discovery:** Poll-based ingestion risks duplicate/missed events without
+durable checkpoints. Collections (FalconPy `CustomStorage`: PutObject / SearchObjects
+[metadata only] / GetObject [bytes]) with `x-cs-indexable-fields` (≤10) are the
+platform-native store for a last-processed-timestamp checkpoint.
+**Generalized rule:** Any scheduled/incremental ingestion runbook should specify a
+checkpoint Collection and the read-checkpoint → fetch-since → ingest → write-checkpoint loop.
+**Source:** `02-knowledge/foundry-platform/foundry-collections.md`
+**Promote to house-style?** No (candidate).
+
+---
+
+## L-2026-07-23-011 — The foundry-skills Claude Code plugin is the fastest authentic build path
+
+**Status:** active
+**Applies to:** tooling recommendations when a runbook implies building a Foundry app
+**Provenance:** research-finding (official repo `CrowdStrike/foundry-skills`)
+**Context:** user asked to understand "Build Foundry Apps with Claude Code" / the skill file.
+**Mistake / discovery:** CrowdStrike open-sourced a Claude Code plugin
+(`/plugin install crowdstrike-falcon-foundry`) with 10 skills and a
+`development-workflow` orchestrator that scaffolds/validates/deploys via the
+Foundry CLI (`--no-prompt` enforced by a CLI-guard hook). Its `use-cases/*.md`
+frontmatter-description matching is a clean skill-routing design.
+**Generalized rule:** When a deliverable requires actually building a Foundry app,
+reference this plugin and the specific sub-skill; do not hand-roll CLI steps we
+haven't attested. It's also a design reference for our own skill/use-case routing.
+**Source:** `02-knowledge/foundry-platform/building-foundry-apps-with-claude-code.md`
+**Promote to house-style?** No.
+
+---
+
 ## L-2026-07-23-005 — Flag version-sensitive console paths
 
 **Status:** active

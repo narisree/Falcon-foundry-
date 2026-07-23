@@ -27,4 +27,5 @@ resolved, move the answer into the relevant knowledge file and note it here.
 
 ## Resolved
 
-- (none yet)
+- **How does a custom source's data actually get written into NG-SIEM without a connector?** (was implicit in Q3) → A Foundry Function can write JSON into a Falcon LogScale repo via FalconPy (`FoundryLogScale.ingest_data` / `APIHarnessV2 IngestDataV1`, `app-logs:write`), searchable under `#repo=foundry_{app_id}_applicationrepo`. See `02-knowledge/foundry-platform/logscale-ingest-via-functions.md`, L-2026-07-23-008. (2026-07-23)
+- **Fast no-code alternative for API sources?** → Fusion SOAR HTTP Actions. See `fusion-soar-http-actions.md`, L-2026-07-23-009. (2026-07-23)

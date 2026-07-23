@@ -9,7 +9,13 @@ generation time.** Entries note their source and confidence.
 
 - `ngsiem-onboarding-model.md` — the end-to-end model: connectors, parsers, CrowdStrike Parsing Standard (CPS), ECS normalization, data flow. Grounded in official CrowdStrike Developer Center content.
 - `foundry-functions-python.md` — Foundry Functions (Python FaaS): the `crowdstrike-foundry-function` SDK, `@func.handler`, Request/Response/APIError, FalconPy context auth, execution limits, app structure & Foundry CLI deploy. Relevant to **API/pull-based** custom ingestion. Grounded in CrowdStrike's official GitHub SDK/sample repos + PyPI.
-- (add more as research accumulates: ingestion-methods.md, collector.md, parser-language.md, etc.)
+- `logscale-ingest-via-functions.md` — **★ concrete custom-log-source ingestion path**: a Foundry Function writing custom data into a Falcon LogScale repo (FalconPy `FoundryLogScale.ingest_data` vs `APIHarnessV2`/`IngestDataV1`, `app-logs` scopes, repo `foundry_{app_id}_applicationrepo`, webhook/scheduled/batch patterns, CQL validation).
+- `fusion-soar-http-actions.md` — no-code API integration from Fusion SOAR workflows (Cloud/CrowdStrike/On-Prem HTTP requests, API-key/OAuth2, templates, response limits). Fast path for API-based sources/enrichment.
+- `foundry-collections.md` — schema-validated structured storage (`x-cs-indexable-fields`, `foundry collections create`, FalconPy `CustomStorage` CRUD, checkpointing for poll ingestion).
+- `foundry-python-editor.md` — in-console Python editor workflow: handler registration, Preview-mode testing, function logs query, code-derived scope auto-detection.
+- `publishing-certified-apps.md` — Foundry app lifecycle: certified-app publication via GitHub PR, cross-cloud distribution, versioning.
+- `building-foundry-apps-with-claude-code.md` — the open-source `CrowdStrike/foundry-skills` Claude Code plugin (10 skills, `development-workflow` orchestrator, SKILL.md + use-case frontmatter pattern, CLI-guard hooks). Build tool + skill-file design reference.
+- (add more as research accumulates: collector.md, parser-language.md, etc.)
 
 ## How to grow this folder
 
